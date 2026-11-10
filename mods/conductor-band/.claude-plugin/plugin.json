@@ -1,0 +1,6 @@
+{
+  "name": "conductor-band",
+  "version": "0.1.0",
+  "description": "One line above the prompt naming the other Claude Code sessions on this machine that need the operator; hidden when none do.",
+  "types": "./types/index.d.ts"
+}

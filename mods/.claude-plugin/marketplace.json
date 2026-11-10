@@ -1,0 +1,14 @@
+{
+  "name": "local-mods",
+  "owner": {
+    "name": "local"
+  },
+  "plugins": [
+    {
+      "name": "conductor-band",
+      "source": "./conductor-band",
+      "description": "One line above the prompt naming the other Claude Code sessions on this machine that need the operator."
+    }
+  ],
+  "description": "Mods kept on this machine, installed from this folder."
+}
