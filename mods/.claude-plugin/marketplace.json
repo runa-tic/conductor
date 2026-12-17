@@ -8,6 +8,11 @@
       "name": "conductor-band",
       "source": "./conductor-band",
       "description": "One line above the prompt naming the other Claude Code sessions on this machine that need the operator."
+    },
+    {
+      "name": "selector-timeout",
+      "source": "./selector-timeout",
+      "description": "The live conductor's own question dialog closes itself after 15 minutes unanswered."
     }
   ],
   "description": "Mods kept on this machine, installed from this folder."

@@ -1,0 +1,1 @@
+{ "name": "selector-timeout", "version": "0.1.0", "description": "The live conductor's own question dialog closes itself after 15 minutes unanswered, so it cannot freeze the conductor." }

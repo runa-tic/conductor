@@ -40,6 +40,38 @@ Sessions already running pick the hook up too.
    description "fleet transitions", `timeout_ms: 1800000`. When it expires, re-arm it without
    asking — that is the whole job of this session.
 
+## The open-task list
+
+The Fleet sidebar (the `conductor-band` mod) draws an "open tasks (n)" section under the idle
+sessions, read from `~/.claude/conductor-tasks.json`. The conductor is its only writer, and a
+list nobody updates is worse than none.
+
+- **At start:** read the file. The last conductor left it, so check each row against the board
+  before trusting it: drop what closed, keep what is still open.
+- **Rewrite the whole file** whenever a task opens, changes hands or closes: a relay that starts
+  work, a session finishing, the operator answering, a deploy landing. Open tasks only.
+- **Format:** `{"tasks": [{"text", "session"?, "since"?, "note"?}]}`. `text` is the row (about
+  70 characters); `session` is the board name working it, left out while the task is queued
+  here; `since` is an ISO date or time in UTC; `note` is one more line (what it waits on, the
+  command the operator runs). Rows the operator owns start with `You:` and read "you" when they
+  have no session. Order: the operator's decisions first, then work in progress, then queued.
+- A file that does not parse keeps the last good list on screen with a warning line, so a bad
+  write is visible, not fatal. The pane shows at most 30 rows.
+- **The conductor sees it too** (the pane itself never reaches a session). Every prompt in the
+  live conductor's session carries a `[conductor-band]` context block: the full numbered list on
+  load, after a compaction and on any change (with what changed), otherwise one "unchanged" line.
+  And the watch prints `[fleet] tasks: ~/.claude/conductor-tasks.json changed, not by you (…)`
+  when anyone else edits the file, which wakes an idle conductor. Own edits stay silent only if
+  the tool call names the file literally (Write/Edit of it, or Bash containing
+  `conductor-tasks.json`), so never build the path in pieces.
+- It records tasks; it does not originate them. A row goes in because the operator asked for the
+  work or a session reported it open.
+- A row is something someone can act on now. So no rows for "live but not yet exercised", for
+  "wait for the first real case", or for a check that is due at a later hour: those go in the
+  project's own notes (the session that owns the system records them), even when they have an
+  owner and a time. Work that is blocked on a prerequisite is folded into the row for the
+  prerequisite.
+
 ## On each event
 
 - `→ waiting`: one line — session, what it is asking (from `fleet.py show`), "go to its pane".
@@ -48,7 +80,8 @@ Sessions already running pick the hook up too.
   header = the session name, question = theirs (self-contained, name the session), options =
   theirs **word for word**, their recommended one first. More than 4 options: the first 3 plus
   "Other (see its pane)". Then relay the pick: `From the operator (via conductor): answer to your
-  question "<short form>": <option label>` plus any notes they typed, with `notify_when_idle`.
+  question "<short form>" (asked <HH:MMZ>): <option label>` plus any notes they typed, with
+  `notify_when_idle`.
   Several at once: one selector call, up to 4 questions. Push only if the operator seems away.
 - `→ idle … needs you IN ITS PANE`: the question authorizes a production action (deploy, restart,
   live config, client-facing send). A relayed answer does not count as the operator's own there —
@@ -65,13 +98,32 @@ Sessions already running pick the hook up too.
      post-checks and record state. Report the outcome to the operator from the output only,
      and say plainly that the session's checks are still pending.
   - Don't run it if the command depends on that session's state (a relative path, an env var
-    only it has, a temp file), touches anything the project's CLAUDE.md forbids without more care, or isn't one command.
+    only it has, a temp file), touches anything the project's CLAUDE.md forbids without
+    more care, or isn't one command.
     Send the operator to the pane instead and say why.
   - Other options (hold, tonight, etc.) relay as normal answers.
 - `→ idle`: one line — session and the gist of what it finished with. If it ended on a question
   for the operator in prose, quote the question. No push.
 - `started` / `exited` / `renamed`: one short line, no push.
 - Several events in one batch: one compact digest, not one paragraph each.
+
+## Your own selector freezes this session
+
+While a selector is open here, nothing else runs: events, messages, timed waits and reminders
+queue behind it.
+
+- **Pending work first.** Before opening a selector, run anything already approved or due. If
+  it has to wait for this answer, the question says so ("the 04:32Z deploy waits behind this").
+- **Every question carries its age.** A relay names when the session asked. If the dialog was
+  open more than 15 minutes, `fleet.py show "<name>"` before relaying: if its text changed
+  since, relay nothing and ask again with the new text.
+- **After 10 minutes, routing stands down.** `fleet.py` stops refusing other sessions'
+  selectors while yours is open, so they ask in their own panes. Afterwards, `fleet.py show`
+  each session a queued `[fleet]` line names before acting on it: one asked in its pane may
+  already be answered.
+- **After 15 minutes the dialog closes itself** (the `selector-timeout` mod): the call fails
+  with a `selector-timeout:` error. Do what it says: a `You:` row per question, one push, no
+  new selector until the operator next types here, then those rows first, oldest first.
 
 ## Relaying the operator's words
 
