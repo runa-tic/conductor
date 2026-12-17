@@ -1,6 +1,6 @@
 ---
 name: conductor
-description: Turn this session into the conductor (r-3) for every other live Claude Code session on this machine — one pane that shows which sessions need the operator, streams a line each time one blocks or finishes, and relays the operator's words to a session by name. Use when the operator says "conduct", "orchestrate", "who needs me", "board", or is juggling many sessions. It routes attention and relays words; it never answers a peer's question, approves anything, or originates work on its own.
+description: Turn this session into the conductor for every other live Claude Code session on this machine — one pane that shows which sessions need the operator, streams a line each time one blocks or finishes, and relays the operator's words to a session by name. Use when the operator says "conduct", "orchestrate", "who needs me", "board", or is juggling many sessions. It routes attention and relays words; it never answers a peer's question, approves anything, or originates work on its own.
 ---
 
 # /conductor — one pane for the whole fleet

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""Fleet — what every live Claude Code session on this machine is doing, and which ones need you.
 
-The conductor (`/conductor`, r-3) reads this instead of asking peers "are you done?". Everything
+The conductor (`/conductor`) reads this instead of asking peers "are you done?". Everything
 comes from disk, no model turns: each running session keeps `~/.claude/sessions/<pid>.json` with
 `name`, `status` (busy | idle | waiting), `waitingFor` (e.g. "input needed" — a permission prompt
 or a question open in that pane) and `statusUpdatedAt`; its transcript is

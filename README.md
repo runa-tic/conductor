@@ -1,4 +1,4 @@
-# r-3 — conductor
+# conductor
 
 One Claude Code session that watches every other live session on the machine and is where you
 speak from. When you run many long sessions at once, the bottleneck is knowing which one is
@@ -61,7 +61,7 @@ The hook entry, in a project's `.claude/settings.local.json`:
       {
         "matcher": "AskUserQuestion",
         "hooks": [
-          { "type": "command", "command": "python3 /path/to/r-3/fleet.py hook-ask", "timeout": 5 }
+          { "type": "command", "command": "python3 /path/to/conductor/fleet.py hook-ask", "timeout": 5 }
         ]
       }
     ]
