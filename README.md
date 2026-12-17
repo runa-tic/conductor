@@ -113,4 +113,7 @@ Each mod has its own tests: `claude plugin test mods/conductor-band`, and the sa
 
 ## License
 
-MIT
+GPL-3.0 (see `LICENSE`). Copyright (c) 2026 runa-tic.
+
+The Usage pane takes its price list and its way of reading the logs from
+[Vorssaint](https://github.com/vorssaint/vorssaint-utils), which is GPL-3.0 as well.
